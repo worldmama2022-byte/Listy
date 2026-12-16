@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лист до urzęd польською за хвилину</title>
+<style>
+ body { font-family: Arial, sans-serif; max-width: 640px; margin: 30px auto; padding: 0 16px; color: #222; }
+ h1 { font-size: 24px; }
+ label { display: block; margin-top: 16px; font-weight: bold; }
+ select, textarea, input { width: 100%; padding: 10px; margin-top: 6px; font-size: 16px; box-sizing: border-box; }
+ textarea { height: 140px; }
+ button { margin-top: 20px; padding: 14px 24px; font-size: 16px; background: #0057b8; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+ button:disabled { background: #999; }
+ #result { white-space: pre-wrap; background: #f4f4f4; padding: 16px; margin-top: 24px; border-radius: 6px; display: none; }
+</style>
+</head>
+<body>
+<h1>Офіційний лист польською за хвилину</h1>
+<p>Опишіть ситуацію своїми словами. Отримайте готовий лист до urzęd, школи, лікаря чи орендодавця.</p>
+
+<label>Кому лист</label>
+<select id="type">
+ <option>Urząd (державна установа)</option>
+ <option>Urząd Skarbowy (податкова)</option>
+ <option>ZUS</option>
+ <option>Школа або садочок</option>
+ <option>Орендодавець (wynajem)</option>
+ <option>Роботодавець</option>
+ <option>Інше</option>
+</select>
+
+<label>Опишіть ситуацію</label>
+<textarea id="story" placeholder="Наприклад: мені не прийшла відповідь на заяву про карту побиту, подавав у жовтні..."></textarea>
+
+<label>Ваше ім'я та прізвище (за бажанням)</label>
+<input id="name">
+
+<button id="go">Створити лист</button>
+<div id="result"></div>
+
+<script>
+ const btn = document.getElementById('go');
+ const out = document.getElementById('result');
+ btn.onclick = async () => {
+ btn.disabled = true; btn.textContent = 'Пишу лист...';
+ out.style.display = 'none';
+ try {
+ const r = await fetch('/api/letter', {
+ method: 'POST',
+ headers: { 'Content-Type': 'application/json' },
+ body: JSON.stringify({
+ type: document.getElementById('type').value,
+ story: document.getElementById('story').value,
+ name: document.getElementById('name').value
+ })
+ });
+ const data = await r.json();
+ out.textContent = data.letter || data.error || 'Помилка';
+ } catch (e) {
+ out.textContent = 'Помилка зʼєднання';
+ }
+ out.style.display = 'block';
+ btn.disabled = false; btn.textContent = 'Створити лист';
+ };
+</script>
+</body>
+</html>
